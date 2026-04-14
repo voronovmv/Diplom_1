@@ -11,58 +11,59 @@ from unittest.mock import Mock
 
 
 class TestBurger:
-
-    def test_burger_initialization(self):
-        burger = Burger()
-
-        assert burger.bun is None
-        assert burger.ingredients == []
-
-    def test_set_buns_sets_bun(self):
+    def test_set_buns_affects_burger_price(self):
         burger = Burger()
         bun = Bun("black bun", 100)
 
         burger.set_buns(bun)
 
-        assert burger.bun == bun
+        assert burger.get_price() == 200
 
-    def test_add_ingredient_adds_ingredient_to_list(self):
+    def test_add_ingredient_adds_ingredient_to_receipt(self):
         burger = Burger()
+        bun = Bun("black bun", 100)
         ingredient = Ingredient(INGREDIENT_TYPE_SAUCE, "hot sauce", 100)
 
+        burger.set_buns(bun)
         burger.add_ingredient(ingredient)
 
-        assert len(burger.ingredients) == 1
-        assert burger.ingredients[0] == ingredient
+        assert "sauce hot sauce" in burger.get_receipt()
 
-    def test_remove_ingredient_removes_ingredient_by_index(self):
+    def test_remove_ingredient_removes_item_from_receipt(self):
         burger = Burger()
+        bun = Bun("black bun", 100)
         ingredient_1 = Ingredient(INGREDIENT_TYPE_SAUCE, "hot sauce", 100)
         ingredient_2 = Ingredient(INGREDIENT_TYPE_FILLING, "cutlet", 200)
 
+        burger.set_buns(bun)
         burger.add_ingredient(ingredient_1)
         burger.add_ingredient(ingredient_2)
 
         burger.remove_ingredient(0)
 
-        assert len(burger.ingredients) == 1
-        assert burger.ingredients[0] == ingredient_2
+        receipt = burger.get_receipt()
 
-    def test_move_ingredient_moves_ingredient_to_new_index(self):
+        assert "hot sauce" not in receipt
+        assert "filling cutlet" in receipt
+
+    def test_move_ingredient_changes_ingredients_order_in_receipt(self):
         burger = Burger()
+        bun = Bun("black bun", 100)
         ingredient_1 = Ingredient(INGREDIENT_TYPE_SAUCE, "hot sauce", 100)
         ingredient_2 = Ingredient(INGREDIENT_TYPE_FILLING, "cutlet", 200)
         ingredient_3 = Ingredient(INGREDIENT_TYPE_SAUCE, "chili sauce", 300)
 
+        burger.set_buns(bun)
         burger.add_ingredient(ingredient_1)
         burger.add_ingredient(ingredient_2)
         burger.add_ingredient(ingredient_3)
 
         burger.move_ingredient(2, 0)
 
-        assert burger.ingredients[0] == ingredient_3
-        assert burger.ingredients[1] == ingredient_1
-        assert burger.ingredients[2] == ingredient_2
+        receipt = burger.get_receipt()
+
+        assert receipt.index("sauce chili sauce") < receipt.index("sauce hot sauce")
+        assert receipt.index("sauce hot sauce") < receipt.index("filling cutlet")
 
     @pytest.mark.parametrize(
         "bun_price, ingredients, expected_price",
@@ -82,7 +83,7 @@ class TestBurger:
             ingredient = Ingredient(
                 INGREDIENT_TYPE_SAUCE,
                 f"sauce_{index}",
-                ingredient_price
+                ingredient_price,
             )
             burger.add_ingredient(ingredient)
 
@@ -107,9 +108,8 @@ class TestBurger:
         )
 
         assert burger.get_receipt() == expected_receipt
-          
+
     def test_get_receipt_with_mocks(self):
-        
         burger = Burger()
 
         bun = Mock()
@@ -129,4 +129,3 @@ class TestBurger:
         assert "black bun" in receipt
         assert "sauce hot sauce" in receipt
         assert "Price: 300" in receipt
-        

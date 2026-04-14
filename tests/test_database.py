@@ -8,13 +8,6 @@ from praktikum.ingredient_types import (
 
 
 class TestDatabase:
-
-    def test_database_initialization_creates_buns_and_ingredients(self):
-        database = Database()
-
-        assert len(database.buns) == 3
-        assert len(database.ingredients) == 6
-
     def test_available_buns_returns_list_of_buns(self):
         database = Database()
 
@@ -30,6 +23,7 @@ class TestDatabase:
 
         assert isinstance(ingredients, list)
         assert all(isinstance(ingredient, Ingredient) for ingredient in ingredients)
+        assert len(ingredients) == 6
 
     def test_available_buns_returns_correct_buns_data(self):
         database = Database()
